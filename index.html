@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buket untukmu</title>
+<title>anestiiii</title>
 <style>
 #q button, #q a { cursor:pointer; transition:transform .2s, background .2s, color .2s, box-shadow .2s; }
 
@@ -32,7 +32,7 @@ canvas{display:block;width:100%;height:100%;}
 <button>Masih proses</button><button>Mungkin</button><button>Jangan ditanya</button>
 </div>
 <script>
-// layar pembuka + backsound Jingle Bells
+// ini awalan nya
 const buka = document.createElement('div');
 buka.style.cssText = 'position:fixed;inset:0;z-index:10;background:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#ffe9a8;font:22px Georgia,serif';
 buka.textContent = '🌼';
@@ -40,7 +40,7 @@ document.body.appendChild(buka);
 
 buka.onclick = ()=>{
   buka.remove();
-  start = performance.now(); // animasi mulai dari awal
+  start = performance.now(); // ini animasi mulai dari awal
 
   const ac = new (window.AudioContext || window.webkitAudioContext)();
   ac.resume();
@@ -122,7 +122,7 @@ function draw(now){
   x.save();x.translate(W/2,H*.62);x.scale(S,S);
   const fade=1-clamp((t-8.8)/1);
   x.globalAlpha=fade;
-  // tangkai
+  // tangkai nya
   x.lineCap='round';
   F.forEach(([fx,fy],i)=>{
     x.strokeStyle=i%2?'#4f8f2f':'#77b843';x.lineWidth=5;
@@ -145,7 +145,7 @@ function draw(now){
     x.save();x.translate(p.x+Math.sin(t+p.a)*15,y);x.rotate(t+p.a);
     x.globalAlpha=.7;petal(12,4,mix([255,250,240],[245,180,70],gold));x.restore();
   });
-  // kembang api
+  // petasan
   x.globalCompositeOperation='lighter';
   B.forEach((b,i)=>{
     const a=t-b.t;
@@ -158,7 +158,7 @@ function draw(now){
     });
   });
   x.globalCompositeOperation='source-over';
-  // partikel berkumpul menjadi tulisan
+  // partikel kumpul jadi tulisan
   if(t>9)D.forEach(p=>{
     const k=ease((t-9-p.w)/2);
     x.globalAlpha=clamp((t-9-p.w)*2);x.fillStyle=p.c;
