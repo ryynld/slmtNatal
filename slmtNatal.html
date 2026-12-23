@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buket untukmu</title>
+<style>
+#q button, #q a { cursor:pointer; transition:transform .2s, background .2s, color .2s, box-shadow .2s; }
+
+@media (hover:hover) {
+  #q button:hover, #q a:hover {
+    background:#ffe9a8;
+    color:#111;
+    transform:translateY(-3px);
+    box-shadow:0 0 16px #ffb52e;
+  }
+}
+
+#q button:active, #q a:active { transform:scale(.95); background:#ffe9a8; color:#111; }
+html,body{margin:0;height:100%;overflow:hidden;background:#111}
+canvas{display:block;width:100%;height:100%;}
+#q{position:fixed;left:0;right:0;bottom:6%;padding:0 20px;text-align:center;color:#ffe9a8;font:17px Georgia,serif;opacity:0;visibility:hidden;transition:1s}
+#q.on{opacity:1;visibility:visible}
+#q button,#q a{display:inline-block;margin:6px 4px;padding:10px 18px;border:1px solid #c9a35a;border-radius:30px;background:#111;color:#ffe9a8;font:15px Georgia,serif;text-decoration:none}
+
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="q">
+<p>Sejauh ini, sudah suka aku belum?</p>
+<button>Masih proses</button><button>Mungkin</button><button>Jangan ditanya</button>
+</div>
+<script>
+// layar pembuka + backsound Jingle Bells
+const buka = document.createElement('div');
+buka.style.cssText = 'position:fixed;inset:0;z-index:10;background:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#ffe9a8;font:22px Georgia,serif';
+buka.textContent = '🌼';
+document.body.appendChild(buka);
+
+buka.onclick = ()=>{
+  buka.remove();
+  start = performance.now(); // animasi mulai dari awal
+
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  ac.resume();
+  const N = {C:523, D:587, E:659, F:698, G:784};
+  const lagu = 'E E E- E E E- E G C D E--- F F F F F E E E E D D E D- G- E E E- E E E- E G C D E--- F F F F F E E E G G F D C---'.split(' ');
+  (function main(){
+    let t = ac.currentTime + .1;
+    for(const n of lagu){
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = N[n[0]];
+      g.gain.setValueAtTime(.15, t);
+      g.gain.exponentialRampToValueAtTime(.001, t + .7);
+      o.connect(g).connect(ac.destination);
+      o.start(t); o.stop(t + .7);
+      t += .28 * n.length;
+    }
+    setTimeout(main, (t - ac.currentTime + 1) * 1000);
+  })();
+};
+
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H,S,start=performance.now();
+function resize(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);S=Math.min(W/420,H/620)}
+addEventListener('resize',resize);resize();
+
+// posisi bunga: x, y, ukuran
+const F=[[-35,-215,40],[35,-228,42],[-85,-165,38],[0,-175,46],[82,-170,40],[-55,-115,42],[45,-118,44],[-95,-95,32],[95,-108,32],[0,-80,36],[5,-250,28]];
+const P=Array.from({length:35},()=>({x:Math.random()*400-200,y:Math.random()*500,v:12+Math.random()*25,a:Math.random()*6}));
+const B=F.map((f,i)=>({t:6.5+i*.25,c:['#ffd54a','#ff8a3d','#ff5d6c','#fff3b0','#7ee0a1'][i%5],
+  q:Array.from({length:60},()=>({a:Math.random()*6.283,v:50+Math.random()*120}))}));
+// ambil titik-titik dari bentuk tulisan
+const D=(()=>{const o=document.createElement('canvas');o.width=420;o.height=100;
+  const g=o.getContext('2d');g.font='bold 44px Georgia,serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#ffe9a8';g.fillText('Selamat Natal 😊',210,50);
+  const d=g.getImageData(0,0,420,100).data,r=[];
+  for(let y=0;y<100;y+=2)for(let X=0;X<420;X+=2){const i=(y*420+X)*4;
+    if(d[i+3]>128)r.push({x:X-210,y:y-160,c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`,
+      sx:Math.random()*500-250,sy:Math.random()*600-380,w:Math.random()*.6});}
+  return r})();
+const clamp=v=>Math.max(0,Math.min(1,v));
+const ease=v=>1-Math.pow(1-clamp(v),3);
+const mix=(a,b,t)=>'rgb('+a.map((v,i)=>v+(b[i]-v)*t|0)+')';
+
+function petal(len,w,color){
+  x.fillStyle=color;x.beginPath();x.moveTo(0,0);
+  x.bezierCurveTo(w,-len*.3,w,-len*.95,0,-len);
+  x.bezierCurveTo(-w,-len*.95,-w,-len*.3,0,0);x.fill();
+}
+function flower(r,open,gold,rot){
+  if(open<.05){x.fillStyle='#d9a441';x.beginPath();x.ellipse(0,0,6,9,0,0,7);x.fill();return}
+  x.save();x.rotate(rot);
+  for(let layer=0;layer<2;layer++){
+    const n=18,col=mix(layer?[255,253,245]:[215,210,198],layer?[245,170,55]:[190,115,30],gold);
+    for(let i=0;i<n;i++){
+      x.save();x.rotate(i/n*6.283+layer*.17);
+      petal(r*(layer?.86:1)*open,r*.17*open,col);x.restore();
+    }
+  }
+  const g=x.createRadialGradient(-3,-3,1,0,0,r*.32);
+  g.addColorStop(0,'#ffd54a');g.addColorStop(1,'#c97a0a');
+  x.fillStyle=g;x.beginPath();x.arc(0,0,r*.3*open,0,7);x.fill();
+  x.restore();
+}
+function ribbon(k){
+  x.save();x.translate(0,30);x.scale(k,k);
+  x.fillStyle='#e8a95b';
+  for(const s of [-1,1]){
+    x.beginPath();x.moveTo(0,0);x.bezierCurveTo(s*35,-40,s*75,-18,s*55,6);x.bezierCurveTo(s*38,22,s*15,10,0,0);x.fill();
+    x.beginPath();x.moveTo(s*3,5);x.lineTo(s*42,72);x.lineTo(s*25,66);x.lineTo(s*16,82);x.lineTo(0,10);x.fill();
+  }
+  x.fillStyle='#c9843a';x.beginPath();x.ellipse(0,2,11,13,0,0,7);x.fill();
+  x.restore();
+}
+function draw(now){
+  if(now-start>13000)document.getElementById('q').classList.add('on');
+  const t=Math.max(0,(now-start)/1000);
+  const grow=ease(t/2.5),open=ease((t-2)/2.5),gold=clamp((t-4.8)/1.5);
+  x.fillStyle='#111';x.fillRect(0,0,W,H);
+  x.save();x.translate(W/2,H*.62);x.scale(S,S);
+  const fade=1-clamp((t-8.8)/1);
+  x.globalAlpha=fade;
+  // tangkai
+  x.lineCap='round';
+  F.forEach(([fx,fy],i)=>{
+    x.strokeStyle=i%2?'#4f8f2f':'#77b843';x.lineWidth=5;
+    x.beginPath();x.moveTo((i-5)*7*grow,170);
+    x.quadraticCurveTo(0,30,fx*grow,30+(fy-30)*grow);x.stroke();
+  });
+  F.forEach(([fx,fy,r],i)=>{
+    if(t>=B[i].t)return;
+    x.globalAlpha=1;
+    x.save();x.translate(fx*grow,30+(fy-30)*grow+Math.sin(t*1.4+i)*2);
+    if(grow>.3)flower(r,ease(open*1.4-i*.03),gold,i+Math.sin(t+i)*.04);
+    x.restore();
+  });
+  x.globalAlpha=fade;
+  ribbon(ease((t-3.5)/1));
+  x.globalAlpha=1;
+  // kelopak berguguran
+  if(t>4&&t<9)P.forEach(p=>{
+    const y=(p.y+(t-4)*p.v)%500-270;
+    x.save();x.translate(p.x+Math.sin(t+p.a)*15,y);x.rotate(t+p.a);
+    x.globalAlpha=.7;petal(12,4,mix([255,250,240],[245,180,70],gold));x.restore();
+  });
+  // kembang api
+  x.globalCompositeOperation='lighter';
+  B.forEach((b,i)=>{
+    const a=t-b.t;
+    if(a<0||a>1.6)return;
+    const [fx,fy]=F[i];
+    x.strokeStyle=b.c;x.lineWidth=2.5;x.globalAlpha=1-a/1.6;
+    b.q.forEach(p=>{
+      const at=s=>[fx+Math.cos(p.a)*p.v*(1-Math.exp(-2.5*s))*.9,fy+Math.sin(p.a)*p.v*(1-Math.exp(-2.5*s))*.9+40*s*s];
+      x.beginPath();x.moveTo(...at(Math.max(0,a-.12)));x.lineTo(...at(a));x.stroke();
+    });
+  });
+  x.globalCompositeOperation='source-over';
+  // partikel berkumpul menjadi tulisan
+  if(t>9)D.forEach(p=>{
+    const k=ease((t-9-p.w)/2);
+    x.globalAlpha=clamp((t-9-p.w)*2);x.fillStyle=p.c;
+    const j=Math.sin(t*3+p.w*20)*.4; // kelap-kelip halus
+    x.fillRect(p.sx+(p.x-p.sx)*k+j,p.sy+(p.y-p.sy)*k+j,2,2);
+  });
+  x.globalAlpha=1;
+  x.restore();
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+const R=['Oke, Selamat Natal ya 😊','Mungkin itu kabar baik ? 👀','Wah... semoga baik 🥰'];
+document.querySelectorAll('#q button').forEach((b,i)=>b.onclick=()=>{
+  const teks=encodeURIComponent(b.textContent.match(/^[A-Za-z ]+/)[0].trim());
+  document.getElementById('q').innerHTML='<p>'+R[i]+'</p><a href="https://wa.me/6281340763258?text='+teks+'">Kirim</a><button onclick="location.reload()">Lihat lagi</button>';
+});
+
+</script>
+</body>
+</html>
