@@ -28,8 +28,8 @@ canvas{display:block;width:100%;height:100%;}
 <body>
 <canvas id="c"></canvas>
 <div id="q">
-<p>Sejauh ini, sudah suka aku belum?</p>
-<button>Masih proses</button><button>Mungkin</button><button>Jangan ditanya</button>
+<p>Kapan-kapan jalan lagi, mau?</p>
+<button>Gass</button><button>Belum dulu</button>
 </div>
 <script>
 // ini awalan nya
@@ -170,7 +170,7 @@ function draw(now){
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
-const R=['Oke, Selamat Natal ya 😊','Mungkin itu kabar baik ? 👀','Wah... semoga baik 🥰'];
+const R=['Okeeee Selamat Natal 🥰','Aman. Selamat Natal ya 😊'];
 document.querySelectorAll('#q button').forEach((b,i)=>b.onclick=()=>{
   const teks=encodeURIComponent(b.textContent.match(/^[A-Za-z ]+/)[0].trim());
   document.getElementById('q').innerHTML='<p>'+R[i]+'</p><a href="https://wa.me/6281340763258?text='+teks+'">Kirim</a><button onclick="location.reload()">Lihat lagi</button>';
